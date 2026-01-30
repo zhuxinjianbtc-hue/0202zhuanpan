@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cash Reward Entry</title>
+  <style>
+    :root{
+      --bg:#f3f4f6; --card:#ffffff; --text:#111827; --muted:#6b7280;
+      --green:#16a34a; --blue:#2563eb; --red:#dc2626; --border:#e5e7eb;
+      --shadow: 0 10px 30px rgba(0,0,0,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:var(--bg); color:var(--text);
+    }
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:900px; margin:0 auto; padding:18px;}
+    .top{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:10px 12px; background:var(--card); border:1px solid var(--border);
+      border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.05);
+    }
+    .brand{font-weight:900; letter-spacing:.2px}
+    .badge{
+      font-size:12px; color:#065f46; background:#d1fae5; border:1px solid #a7f3d0;
+      padding:6px 10px; border-radius:999px; font-weight:800;
+      white-space:nowrap;
+    }
+
+    .hero{
+      margin-top:14px; background:var(--card); border:1px solid var(--border);
+      border-radius:18px; padding:18px; box-shadow:var(--shadow);
+    }
+    h1{margin:0 0 8px; font-size:28px; line-height:1.15}
+    .sub{color:var(--muted); line-height:1.6}
+    .sub b{color:var(--text)}
+    .micro{
+      margin-top:10px; font-size:12px; color:var(--muted);
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border); background:#fafafa; font-weight:800;
+    }
+    .dot{width:8px; height:8px; border-radius:50%; background:var(--green)}
+
+    .stage{
+      margin-top:14px; display:grid; grid-template-columns: 1fr 360px; gap:16px;
+      align-items:start;
+    }
+    @media(max-width:920px){ .stage{grid-template-columns:1fr} }
+
+    .panel{
+      background:var(--card); border:1px solid var(--border); border-radius:18px;
+      padding:18px; box-shadow:var(--shadow);
+    }
+    .panel h2{margin:0 0 8px; font-size:18px}
+    .ctaRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    button{
+      cursor:pointer; border:0; border-radius:14px; padding:12px 14px; font-weight:900;
+    }
+    .btnPrimary{background:var(--green); color:white}
+    .btnGhost{background:transparent; border:1px solid var(--border); color:var(--text)}
+    .hint{margin-top:10px; font-size:13px; color:var(--muted)}
+    .hint b{color:var(--text)}
+
+    /* Wheel */
+    .wheelWrap{display:flex; align-items:center; justify-content:center; padding:8px 0 2px}
+    .wheelBox{position:relative; width:310px; height:310px;}
+    .pointer{
+      position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+      width:0; height:0; border-left:16px solid transparent; border-right:16px solid transparent;
+      border-bottom:28px solid var(--red); filter: drop-shadow(0 6px 6px rgba(0,0,0,.15));
+      z-index:5;
+    }
+    .wheel{
+      width:310px; height:310px; border-radius:50%;
+      border:10px solid #111827;
+      box-shadow: 0 14px 28px rgba(0,0,0,.18);
+      background:
+        conic-gradient(
+          #10b981 0 45deg,
+          #f59e0b 45deg 90deg,
+          #3b82f6 90deg 135deg,
+          #ef4444 135deg 180deg,
+          #8b5cf6 180deg 225deg,
+          #22c55e 225deg 270deg,
+          #fb7185 270deg 315deg,
+          #06b6d4 315deg 360deg
+        );
+      position:absolute; inset:0;
+      transition: transform 3.2s cubic-bezier(.14,.86,.23,1);
+    }
+    .center{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:3}
+    .hub{
+      width:96px; height:96px; border-radius:50%;
+      background:#111827; color:white; display:flex; align-items:center; justify-content:center;
+      font-weight:950; letter-spacing:.6px; border:6px solid rgba(255,255,255,.18);
+      text-transform:uppercase;
+    }
+    .wheelLabels{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      pointer-events:none; z-index:2;
+      font-weight:950; color:white; text-shadow: 0 2px 6px rgba(0,0,0,.35);
+    }
+    .wheelLabels span{
+      position:absolute; width:140px; text-align:center; font-size:12px;
+      transform-origin: 155px 155px;
+      left:85px; top:147px;
+    }
+
+    /* Modal */
+    .modalBg{
+      position:fixed; inset:0; background:rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center; padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(560px, 96vw); background:var(--card); border:1px solid var(--border);
+      border-radius:18px; box-shadow:var(--shadow); padding:18px;
+    }
+    .modal h3{margin:0 0 8px; font-size:20px}
+    .modal p{margin:8px 0; color:var(--muted); line-height:1.6}
+    .modal .actions{display:flex; justify-content:flex-end; gap:10px; margin-top:14px; flex-wrap:wrap}
+    .btnOk{background:var(--green); color:white}
+    .btnBlue{background:var(--blue); color:white; padding:12px 14px; border-radius:14px; font-weight:900; display:inline-block}
+    .btnClose{background:transparent; border:1px solid var(--border); padding:12px 14px; border-radius:14px; font-weight:900}
+    .countdown{
+      display:inline-block; margin-left:8px; padding:4px 8px; border-radius:999px;
+      background:#fee2e2; border:1px solid #fecaca; color:#991b1b; font-weight:950; font-size:12px;
+    }
+
+    /* Social proof */
+    .social{
+      margin-top:16px; background:var(--card); border:1px solid var(--border);
+      border-radius:18px; padding:18px; box-shadow:var(--shadow);
+    }
+    .metaRow{display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-weight:800; align-items:center}
+    .metaRow b{color:var(--text)}
+    .spacer{flex:1}
+    .sharePill{
+      font-size:12px; font-weight:900; color:#111827;
+      border:1px solid var(--border); background:#fafafa;
+      padding:6px 10px; border-radius:999px;
+    }
+
+    /* Fake comment composer */
+    .composer{
+      display:flex; gap:10px; align-items:flex-start;
+      margin-top:14px; padding-top:14px; border-top:1px solid var(--border);
+    }
+    .avatar{
+      width:42px; height:42px; border-radius:50%;
+      object-fit:cover; border:1px solid var(--border); background:#f9fafb;
+      flex:0 0 auto;
+    }
+    .composerBox{flex:1}
+    .composerInput{
+      width:100%; resize:none; outline:none;
+      border:1px solid var(--border); border-radius:14px;
+      padding:10px 12px; font-size:14px; line-height:1.4;
+      background:#fff;
+    }
+    .composerActions{
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:8px; gap:10px; flex-wrap:wrap;
+      color:var(--muted); font-size:12px; font-weight:800;
+    }
+    .composerBtn{
+      padding:10px 12px; border-radius:14px; font-weight:950;
+      border:1px solid var(--border); background:#111827; color:#fff;
+    }
+    .composerIcons{display:flex; gap:8px; align-items:center}
+    .ico{
+      width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center;
+      border-radius:10px; border:1px solid var(--border); background:#fafafa;
+      font-size:14px;
+    }
+
+    /* Comment list */
+    .comment{
+      display:flex; gap:12px;
+      margin-top:14px; padding-top:14px; border-top:1px solid var(--border);
+    }
+    .cbody{flex:1}
+    .cname{font-weight:950; font-size:14px}
+    .ctext{margin-top:4px; color:var(--text); line-height:1.45}
+    .cmeta{margin-top:6px; font-size:12px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .cmeta b{color:var(--text)}
+    .reacts{
+      display:inline-flex; gap:6px; align-items:center;
+      padding:4px 8px; border-radius:999px;
+      border:1px solid var(--border); background:#fafafa;
+      font-weight:950;
+    }
+    .r{
+      width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center;
+      border-radius:999px; background:#fff; border:1px solid var(--border);
+      font-size:12px;
+    }
+
+    .footer{
+      margin-top:14px;
+      font-size:12px; color:var(--muted); line-height:1.55;
+    }
+    .footer a{ text-decoration:underline; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Cash Reward Entry</div>
+      <div class="badge">Limited Spots • Today Only</div>
+    </div>
+
+    <div class="hero">
+      <h1>Win $2,500 Cash Reward Today</h1>
+      <div class="sub">
+        Complete a short entry to participate. Spin the wheel to reveal your result.
+        <b>No purchase required.</b>
+      </div>
+      <div class="micro">
+        <div class="pill"><span class="dot"></span> Entry takes ~30 seconds</div>
+        <div class="pill"><span class="dot"></span> Secure verification on next page</div>
+        <div class="pill"><span class="dot"></span> One extra spin may apply</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="panel">
+        <h2>Your Entry Is Ready</h2>
+        <div class="sub">
+          Spin to see if you qualify for today’s <b>$2,500 Cash Reward</b>.
+          If you don’t win on the first try, you may receive <b>one extra spin</b>.
+        </div>
+
+        <div class="ctaRow">
+          <button class="btnPrimary" id="btnSpin">SPIN NOW</button>
+          <button class="btnGhost" id="btnRules">How it works</button>
+        </div>
+        <div class="hint">Tip: Use your real info on the next step to avoid entry issues.</div>
+      </div>
+
+      <div class="panel">
+        <div class="wheelWrap">
+          <div class="wheelBox">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel"></div>
+
+            <div class="wheelLabels" aria-hidden="true">
+              <span style="transform:rotate(22.5deg) translateX(122px) rotate(-22.5deg)">TRY AGAIN</span>
+              <span style="transform:rotate(67.5deg) translateX(122px) rotate(-67.5deg)">$25</span>
+              <span style="transform:rotate(112.5deg) translateX(122px) rotate(-112.5deg)">$50</span>
+              <span style="transform:rotate(157.5deg) translateX(122px) rotate(-157.5deg)">$0</span>
+              <span style="transform:rotate(202.5deg) translateX(122px) rotate(-202.5deg)">$2,500</span>
+              <span style="transform:rotate(247.5deg) translateX(122px) rotate(-247.5deg)">$10</span>
+              <span style="transform:rotate(292.5deg) translateX(122px) rotate(-292.5deg)">$5</span>
+              <span style="transform:rotate(337.5deg) translateX(122px) rotate(-337.5deg)">$100</span>
+            </div>
+
+            <div class="center"><div class="hub">SPIN</div></div>
+          </div>
+        </div>
+        <div class="hint" style="text-align:center;margin-top:10px">
+          Limited availability • Results shown instantly
+        </div>
+      </div>
+    </div>
+
+    <div class="social">
+      <div class="metaRow">
+        <div><b id="likes">18,068</b> people like this</div>
+        <div>•</div>
+        <div>Comments <b id="comments">73,312</b></div>
+        <div class="spacer"></div>
+        <div class="sharePill">Public • U.S. only</div>
+      </div>
+
+      <!-- Fake comment composer UI -->
+      <div class="composer" aria-label="Write a comment">
+        <img class="avatar" src="https://randomuser.me/api/portraits/men/75.jpg" alt="User avatar">
+        <div class="composerBox">
+          <textarea class="composerInput" id="commentBox" rows="2" placeholder="Write a comment..."></textarea>
+          <div class="composerActions">
+            <div class="composerIcons" aria-hidden="true">
+              <span class="ico">😊</span>
+              <span class="ico">📷</span>
+              <span class="ico">🎥</span>
+              <span class="ico">🎁</span>
+            </div>
+            <button class="composerBtn" id="postBtn" type="button">Post</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comment list -->
+      <div id="commentList">
+        <div class="comment" data-like="132" data-reply="9">
+          <img class="avatar" src="https://randomuser.me/api/portraits/women/45.jpg" alt="User avatar">
+          <div class="cbody">
+            <div class="cname">Jessica M.</div>
+            <div class="ctext">Didn’t expect it to be this quick. The entry was super easy.</div>
+            <div class="cmeta">
+              <span class="reacts"><span class="r">👍</span><span class="r">❤️</span><span class="r">😮</span> <span class="likeCount">132</span></span>
+              <span><b>Like</b> · Reply · <span class="replyCount">9</span> replies · 3 min ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="comment" data-like="88" data-reply="4">
+          <img class="avatar" src="https://randomuser.me/api/portraits/men/32.jpg" alt="User avatar">
+          <div class="cbody">
+            <div class="cname">Daniel R.</div>
+            <div class="ctext">Just tried it. Fingers crossed 🤞</div>
+            <div class="cmeta">
+              <span class="reacts"><span class="r">👍</span><span class="r">😮</span> <span class="likeCount">88</span></span>
+              <span><b>Like</b> · Reply · <span class="replyCount">4</span> replies · 7 min ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="comment" data-like="241" data-reply="13">
+          <img class="avatar" src="https://randomuser.me/api/portraits/women/68.jpg" alt="User avatar">
+          <div class="cbody">
+            <div class="cname">Amber T.</div>
+            <div class="ctext">My cousin told me about this today. Entered and spun—pretty fun.</div>
+            <div class="cmeta">
+              <span class="reacts"><span class="r">❤️</span><span class="r">👍</span> <span class="likeCount">241</span></span>
+              <span><b>Like</b> · Reply · <span class="replyCount">13</span> replies · 12 min ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="comment" data-like="56" data-reply="2">
+          <img class="avatar" src="https://randomuser.me/api/portraits/men/61.jpg" alt="User avatar">
+          <div class="cbody">
+            <div class="cname">Chris B.</div>
+            <div class="ctext">If you don’t win the first spin, it says you might get one extra. That’s fair.</div>
+            <div class="cmeta">
+              <span class="reacts"><span class="r">👍</span> <span class="likeCount">56</span></span>
+              <span><b>Like</b> · Reply · <span class="replyCount">2</span> replies · 19 min ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="comment" data-like="104" data-reply="6">
+          <img class="avatar" src="https://randomuser.me/api/portraits/women/12.jpg" alt="User avatar">
+          <div class="cbody">
+            <div class="cname">Lauren S.</div>
+            <div class="ctext">Looks legit. The page is clean and straightforward.</div>
+            <div class="cmeta">
+              <span class="reacts"><span class="r">❤️</span><span class="r">👍</span> <span class="likeCount">104</span></span>
+              <span><b>Like</b> · Reply · <span class="replyCount">6</span> replies · 26 min ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        No purchase necessary. Odds and reward availability may vary. This page is a promotional entry experience.
+        Trademarks belong to their respective owners and are used for identification purposes only. This promotion is not
+        endorsed by or affiliated with any third-party brands.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Intro -->
+  <div class="modalBg" id="mIntro">
+    <div class="modal">
+      <h3>Ready to spin?</h3>
+      <p>
+        Spin to see if you qualify for today’s <b>$2,500 Cash Reward</b>.
+        If you don’t win on the first try, you may receive <b>one extra spin</b>.
+      </p>
+      <p><b>Click “OK”</b> to start.</p>
+      <div class="actions">
+        <button class="btnOk" id="introOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Try again -->
+  <div class="modalBg" id="mTry">
+    <div class="modal">
+      <h3>One more spin</h3>
+      <p>You have <b>(1)</b> extra spin available. Try again now.</p>
+      <div class="actions">
+        <button class="btnOk" id="tryOk">SPIN AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Win -->
+  <div class="modalBg" id="mWin">
+    <div class="modal">
+      <h3>Congratulations 🎉</h3>
+      <p><b>$2,500 Cash Reward</b> is reserved for you.</p>
+      <p>To proceed, click below and verify your information on the next page.</p>
+      <p>
+        Reservation expires in
+        <span class="countdown" id="cd">04:36</span>
+      </p>
+      <div class="actions">
+        <a id="claimBtn" class="btnBlue" href="#" rel="nofollow noopener">Continue</a>
+        <button class="btnClose" id="closeWin" type="button">Not now</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIG: Replace this with your tracker final link ======
+    const FINAL_URL = "https://newmobi.fuse-cloud.com/tl?a=4530&o=9079&s1=__PIXEL_ID__&s2=__AD_NAME__&tid=__BBG__";
+    // =============================================================
+
+    const $ = (id)=>document.getElementById(id);
+
+    // Optional lightweight tracking placeholder
+    function track(ev, data={}) { console.log("[track]", ev, data); }
+
+    // Modal helpers
+    function openM(id){ $(id).style.display="flex"; }
+    function closeM(id){ $(id).style.display="none"; }
+
+    // Spin logic: 1st spin => lose (try again), 2nd spin => win ($2,500)
+    let spinCount = 0;
+    let spinning = false;
+    let rot = 0;
+
+    // 8 segments; pointer at top.
+    const targetAngles = {
+      tryAgain: 360 * 6 + 22.5,
+      win2500:  360 * 7 + 202.5
+    };
+
+    function doSpin() {
+      if (spinning) return;
+      spinning = true;
+      spinCount += 1;
+
+      if (spinCount === 1) track("spin_1");
+      if (spinCount === 2) track("spin_2");
+
+      const wheel = $("wheel");
+      const add = (spinCount === 1) ? targetAngles.tryAgain : targetAngles.win2500;
+
+      rot = add;
+      wheel.style.transform = `rotate(${rot}deg)`;
+
+      setTimeout(()=>{
+        spinning = false;
+
+        if (spinCount === 1) {
+          track("result_try_again");
+          openM("mTry");
+        } else {
+          track("result_win_2500");
+          openM("mWin");
+          startCountdown(4*60 + 36);
+        }
+      }, 3300);
+    }
+
+    // Countdown
+    let cdTimer = null;
+    function startCountdown(seconds) {
+      if (cdTimer) clearInterval(cdTimer);
+      const el = $("cd");
+
+      function render() {
+        const m = String(Math.floor(seconds/60)).padStart(2,"0");
+        const s = String(seconds%60).padStart(2,"0");
+        el.textContent = `${m}:${s}`;
+      }
+
+      render();
+      cdTimer = setInterval(()=>{
+        seconds -= 1;
+        render();
+        if (seconds <= 0) {
+          clearInterval(cdTimer);
+          cdTimer = null;
+          $("claimBtn").textContent = "Expired";
+          $("claimBtn").style.pointerEvents = "none";
+          $("claimBtn").style.opacity = "0.6";
+          track("expired");
+        }
+      }, 1000);
+    }
+
+    // Hook up buttons
+    $("btnSpin").addEventListener("click", ()=> {
+      if (spinCount === 0) {
+        openM("mIntro");
+        track("open_intro");
+      } else {
+        doSpin();
+      }
+    });
+
+    $("btnRules").addEventListener("click", ()=> {
+      alert(
+        "How it works:\n\n" +
+        "1) Spin the wheel to reveal your result\n" +
+        "2) If you don’t win, you may receive one extra spin\n" +
+        "3) Winners continue to a verification step on the next page\n\n" +
+        "No purchase necessary."
+      );
+      track("rules");
+    });
+
+    $("introOk").addEventListener("click", ()=> {
+      closeM("mIntro");
+      doSpin();
+    });
+
+    $("tryOk").addEventListener("click", ()=> {
+      closeM("mTry");
+      doSpin();
+    });
+
+    $("closeWin").addEventListener("click", ()=> {
+      closeM("mWin");
+      track("close_win");
+    });
+
+    $("claimBtn").addEventListener("click", ()=>track("click_continue"));
+
+    // Set CTA link
+    $("claimBtn").href = FINAL_URL;
+
+    // Social counters (tiny drift)
+    function nfmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    let likes = 18068, comments = 73312;
+
+    // comment reaction drift
+    function bumpCommentStats(){
+      const nodes = document.querySelectorAll("#commentList .comment");
+      nodes.forEach((c)=>{
+        const likeEl = c.querySelector(".likeCount");
+        const replyEl = c.querySelector(".replyCount");
+        let like = parseInt(c.getAttribute("data-like")||"0",10);
+        let reply = parseInt(c.getAttribute("data-reply")||"0",10);
+
+        // light randomness (keeps it subtle)
+        if (Math.random() < 0.25) like += 1;
+        if (Math.random() < 0.10) reply += 1;
+
+        c.setAttribute("data-like", String(like));
+        c.setAttribute("data-reply", String(reply));
+        likeEl.textContent = nfmt(like);
+        replyEl.textContent = nfmt(reply);
+      });
+    }
+
+    setInterval(()=>{
+      likes += Math.random() < 0.60 ? 1 : 0;
+      comments += Math.random() < 0.45 ? 1 : 0;
+      $("likes").textContent = nfmt(likes);
+      $("comments").textContent = nfmt(comments);
+      bumpCommentStats();
+    }, 2200);
+
+    // Fake post button: shows a toast-like alert & increments counters
+    $("postBtn").addEventListener("click", ()=>{
+      const v = ($("commentBox").value || "").trim();
+      if (!v) {
+        alert("Please write a comment first.");
+        return;
+      }
+      $("commentBox").value = "";
+      comments += 1;
+      $("comments").textContent = nfmt(comments);
+      alert("Thanks! Your comment was posted.");
+      track("fake_comment_post");
+    });
+
+    // Page view
+    track("pv");
+  </script>
+</body>
+</html>
